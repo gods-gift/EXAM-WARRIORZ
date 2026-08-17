@@ -1,0 +1,369 @@
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    background-color: #f2f2f2;
+    overflow-x: hidden;
+  }
+  .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10px;
+    background-color: white;
+    border-radius: 8px;
+  }
+
+  .header-item {
+    padding: 0 15px;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .header-divider {
+    border-left: 2px solid black;
+    height: 40px;
+  }
+
+  #timer-display {
+    font-size: 24px;
+    padding: 2px 6px;
+    border: 2px solid black;
+    border-radius: 5px;
+    color: red;
+    font-weight: 700;
+  }
+
+  .container {
+    display: flex;
+    position: relative;
+    width: 90%;
+    margin-top: 20px;
+    align-items: start;
+  }
+
+  /* Left section for the question area */
+  .question-section {
+    width: 70%;
+    background-color: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    flex: 1;
+  }
+  .question-content {
+    overflow-y: auto;
+    padding-right: 10px;
+    max-height: 85vh;
+    flex-grow: 1;
+  }
+  .question-content h2 {
+    font-size: 1.2em;
+    margin-top: 0;
+  }
+  .question-options {
+    list-style-type: none;
+    padding: 0;
+  }
+  .question-options li {
+    margin: 10px 0;
+  }
+
+  /* Controls fixed at the bottom of the question section */
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    position: sticky;
+    bottom: 0;
+    background-color: #ffffff;
+    padding-top: 10px;
+    border-top: 1px solid #dcdcdc;
+  }
+  .controls button {
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+  }
+  .previous,
+  .next {
+    background-color: #cd32c0;
+    color: white;
+  }
+  .save-next {
+    background-color: #32cd32;
+    color: white;
+  }
+  .clear {
+    background-color: #ffa500;
+    color: white;
+  }
+  .review {
+    background-color: #800080;
+    color: white;
+  }
+
+  /* Right section for status panel, subjects, and question palette */
+  .sidebar {
+    width: 30%;
+    height: 90vh;
+    margin-left: 30px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status Panel */
+  .status-panel {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 10px;
+    background-color: #ffffff;
+    padding: 10px;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+  .status-panel div {
+    text-align: center;
+  }
+
+  /* Subject Buttons */
+  .subject-buttons {
+    display: flex;
+    justify-content: space-evenly;
+    margin-bottom: 10px;
+  }
+  .subject-buttons button {
+    width: 32%;
+    padding: 10px;
+    font-size: 1em;
+    background-color: #006666;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-selected {
+    border: 1px solid black;
+  }
+
+  /* Question Palette */
+  .question-palette {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+  }
+  .question-palette button {
+    width: 100%;
+    padding: 15px 0;
+    font-size: 1em;
+    border: 1px solid #848181;
+    border-radius: 4px;
+    cursor: pointer;
+    display: block;
+  }
+  .not-visited {
+    background-color: #d3d3d3;
+  }
+  .not-answered {
+    background-color: #ff7f50;
+    color: black;
+  }
+  .answered {
+    background-color: #32cd32;
+    color: black;
+  }
+  .marked-review {
+    background-color: #800080;
+    color: white;
+  }
+  .dash{
+    background-color: #ff1500;
+    padding: 12px 24px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+  }
+  .dash a{
+    color: white;
+    font-size: 1.2em;
+    text-decoration: none;
+    font-weight: bolder;
+  }
+  /* Submit button at bottom right of the container */
+  .submit-container .submit {
+    background-color: #ff1500;
+    color: white;
+    padding: 12px 24px;
+    font-size: 1em;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+  }
+  .submit-container {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 1000;
+  }
+  .question-palette button.answered {
+    background-color: #32cd32; /* Green for answered questions */
+  }
+  .question-palette button.not-answered {
+    background-color: #ff7f50; /* Coral for not answered */
+  }
+  .correct-ans {
+    color: white;
+    background-color: #32cd32;
+    padding: 8px;
+  }
+  .incorrect-ans {
+    color: white;
+    background-color: red;
+    padding: 8px;
+  }
+
+  .container-test-result {
+    width: 60%;
+    margin: 30px auto;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .container-test-result h1 {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 20px;
+  }
+
+  .container-test-result button {
+    width: 32%;
+    padding: 10px;
+    font-size: 1em;
+    background-color: #102a46;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-top: 30px;
+  }
+
+  /* Header section */
+  .score-header {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .score-header div {
+    text-align: center;
+  }
+
+  .score-header div h2 {
+    font-size: 24px;
+    color: #333;
+  }
+
+  .score-header div p {
+    font-size: 16px;
+    color: #666;
+  }
+
+  .time-taken {
+    background-color: #46d4b8;
+    color: black;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-weight: bold;
+  }
+
+  /* Attempt analysis section */
+  .attempt-analysis {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+  }
+
+  .attempt-box {
+    width: 20%;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  .attempt-box h3 {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .correct {
+    color: #28a745;
+  }
+
+  .incorrect {
+    color: #dc3545;
+  }
+
+  .attempted {
+    color: #17a2b8;
+  }
+
+  .unattempted {
+    color: #ffc107;
+  }
+
+  .attempt-box p {
+    font-size: 16px;
+    color: #333;
+  }
+/* Hide the default radio button */
+input[type="radio"] {
+    display: none;
+}
+
+/* Style the custom radio button */
+input[type="radio"] + label {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 18px; /* Larger font for text */
+}
+
+input[type="radio"] + label::before {
+    content: "";
+    display: inline-block;
+    width: 15px; /* Custom size */
+    height: 15px; /* Custom size */
+    margin-right: 10px; /* Spacing between button and text */
+    border: 2px solid #042445; /* Border color */
+    border-radius: 50%; /* Circular shape */
+    background-color: white;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Highlight the radio button when selected */
+input[type="radio"]:checked + label::before {
+    background-color: #007bff; /* Fill color when selected */
+    border-color: #0056b3; /* Darker border */
+}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Exam Warriorz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0b0c1e;
+  --navy2: #12142b;
+  --green: #00d66f;
+  --green2: #00ff88;
+  --white: #f0f0f5;
+  --muted: #7a7c99;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  display: flex;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Form panel ── */
+.form-panel {
+  width: 440px;
+  min-width: 320px;
+  height: 100vh;
+  background: var(--navy2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 48px;
+  position: relative;
+  z-index: 2;
+  border-right: 1px solid rgba(255,255,255,0.07);
+  overflow-y: auto;
+}
+.form-panel::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(0,214,111,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,214,111,0.03) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+.back-link {
+  position: absolute; top: 24px; left: 48px;
+  display: flex; align-items: center; gap: 7px;
+  color: var(--muted); text-decoration: none;
+  font-size: 0.82rem; font-weight: 500;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--white); }
+.brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem; letter-spacing: 0.08em;
+  margin-bottom: 36px; position: relative;
+}
+.brand span { color: var(--green); }
+.form-heading {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.4rem, 4vw, 3rem);
+  letter-spacing: 0.04em; line-height: 1;
+  margin-bottom: 6px; position: relative;
+}
+.form-sub {
+  font-size: 0.9rem; color: var(--muted);
+  font-weight: 300; margin-bottom: 28px;
+  position: relative;
+}
+
+/* Flash */
+.flash { margin-bottom: 16px; position: relative; }
+.flash-msg {
+  padding: 10px 14px; border-radius: 8px;
+  font-size: 0.85rem; font-weight: 500; margin-bottom: 6px;
+}
+.flash-msg.danger  { background: rgba(255,77,109,0.12); border:1px solid rgba(255,77,109,0.3); color:#ff7a93; }
+.flash-msg.success { background: rgba(0,214,111,0.1);  border:1px solid rgba(0,214,111,0.3);  color:var(--green); }
+.flash-msg.default { background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:var(--muted); }
+
+/* Fields */
+.field { margin-bottom: 18px; position: relative; }
+.field label {
+  display: block; font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 7px;
+}
+.field input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 13px 16px;
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif; font-size: 0.93rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.field input:focus {
+  border-color: rgba(0,214,111,0.5);
+  background: rgba(0,214,111,0.04);
+  box-shadow: 0 0 0 3px rgba(0,214,111,0.08);
+}
+.field input::placeholder { color: rgba(255,255,255,0.18); }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 46px; }
+.toggle-pw {
+  position: absolute; right: 13px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none;
+  color: var(--muted); font-size: 1rem;
+  cursor: pointer; transition: color 0.2s;
+}
+.toggle-pw:hover { color: var(--white); }
+
+.submit-btn {
+  width: 100%; margin-top: 6px;
+  background: var(--green); color: #000;
+  border: none; border-radius: 10px; padding: 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.97rem; font-weight: 700; letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 0 28px rgba(0,214,111,0.2);
+  position: relative;
+}
+.submit-btn:hover { background: var(--green2); transform: translateY(-1px); box-shadow: 0 0 40px rgba(0,214,111,0.35); }
+.submit-btn:active { transform: none; }
+
+.form-footer {
+  margin-top: 24px; text-align: center;
+  font-size: 0.88rem; color: var(--muted); position: relative;
+}
+.form-footer a { color: var(--green); text-decoration: none; font-weight: 600; }
+.form-footer a:hover { color: var(--green2); }
+
+/* ── Video panel ── */
+.video-panel {
+  flex: 1; position: relative; overflow: hidden;
+}
+.video-panel video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+}
+.video-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to right, var(--navy2), rgba(11,12,30,0.55) 45%, rgba(11,12,30,0.2));
+  z-index: 1;
+}
+.video-text {
+  position: absolute; z-index: 2;
+  bottom: 52px; left: 52px; right: 40px;
+}
+.video-text h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 3.5vw, 3.8rem);
+  letter-spacing: 0.03em; line-height: 1.05;
+  margin-bottom: 10px;
+}
+.video-text h2 span { color: var(--green); }
+.video-text p { font-size: 0.95rem; color: rgba(240,240,245,0.55); font-weight: 300; line-height: 1.6; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  body { flex-direction: column; overflow: auto; }
+  .form-panel { width: 100%; height: auto; min-height: auto; padding: 80px 28px 48px; }
+  .video-panel { height: 220px; }
+  .video-text { bottom: 20px; left: 24px; }
+  .video-text h2 { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="form-panel">
+  <a href="{{ url_for('home') }}" class="back-link">&#8592; Back to home</a>
+  <div class="brand">EXAM<span>WARRIORZ</span></div>
+  <div class="form-heading">WELCOME<br>BACK</div>
+  <div class="form-sub">Log in to continue your preparation.</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash">
+    {% for category, message in messages %}
+    <div class="flash-msg {% if category in ['danger','success'] %}{{ category }}{% else %}default{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <form action="{{ url_for('login') }}" method="POST">
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+        <button type="button" class="toggle-pw" onclick="togglePw('password',this)">&#128065;</button>
+      </div>
+    </div>
+    <button type="submit" class="submit-btn">Log In</button>
+  </form>
+  <div class="form-footer">
+    Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+  </div>
+</div>
+
+<div class="video-panel">
+  <video autoplay muted loop playsinline>
+    <source src="{{ url_for('static', filename='background.mp4') }}" type="video/mp4">
+  </video>
+  <div class="video-overlay"></div>
+  <div class="video-text">
+    <h2>BATTLEGROUND<br><span>BEFORE</span> BATTLE.</h2>
+    <p>Real past-year questions. Real exam pressure. Real results.</p>
+  </div>
+</div>
+
+<script>
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.innerHTML = '&#128584;'; }
+  else { inp.type = 'password'; btn.innerHTML = '&#128065;'; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance — Exam Warriorz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root { --navy:#0b0c1e; --navy2:#12142b; --navy3:#1a1d3a; --green:#00d66f; --green2:#00ff88; --white:#f0f0f5; --muted:#7a7c99; --red:#ff4d6d; --yellow:#f0c040; --border:rgba(255,255,255,0.08); }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--navy); color:var(--white); min-height:100vh; }
+.navbar { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:0 48px; height:60px; background:rgba(11,12,30,0.92); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.nav-logo { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.08em; }
+.nav-logo span { color:var(--green); }
+.nav-right { position:relative; display:flex; align-items:center; cursor:pointer; }
+.nav-user { font-size:0.88rem; color:var(--muted); font-weight:500; padding:6px 14px; border:1px solid var(--border); border-radius:100px; }
+.nav-right:hover .nav-user { color:var(--white); }
+.nav-dropdown { display:none; position:absolute; top:calc(100% + 10px); right:0; background:var(--navy2); border:1px solid var(--border); border-radius:10px; min-width:180px; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,0.4); }
+.nav-right:hover .nav-dropdown { display:block; }
+.nav-dropdown a { display:block; padding:11px 16px; color:var(--muted); text-decoration:none; font-size:0.88rem; border-bottom:1px solid var(--border); }
+.nav-dropdown a:last-child { border-bottom:none; }
+.nav-dropdown a:hover { background:rgba(0,214,111,0.06); color:var(--white); }
+
+.page-wrap { padding:80px 48px 48px; max-width:1100px; margin:0 auto; }
+.page-header { margin-bottom:40px; }
+.page-tag { font-size:0.75rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--green); margin-bottom:10px; }
+.page-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(2rem,4vw,3.5rem); letter-spacing:0.03em; }
+
+/* Chart card */
+.chart-card { background:var(--navy2); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:40px; }
+.chart-card h3 { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.04em; margin-bottom:20px; color:var(--muted); }
+
+/* Test cards */
+.tests-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; }
+.test-card { background:var(--navy2); border:1px solid var(--border); border-radius:14px; padding:24px; transition:border-color 0.2s,transform 0.2s; }
+.test-card:hover { border-color:rgba(0,214,111,0.2); transform:translateY(-3px); }
+.test-card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.test-exam-badge { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:0.06em; color:var(--green); background:rgba(0,214,111,0.1); border:1px solid rgba(0,214,111,0.2); padding:4px 12px; border-radius:6px; }
+.test-date { font-size:0.78rem; color:var(--muted); }
+
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+.stat-pill { text-align:center; padding:12px 8px; border-radius:10px; }
+.stat-pill .num { font-family:'Bebas Neue',sans-serif; font-size:1.6rem; letter-spacing:0.04em; }
+.stat-pill .lbl { font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; opacity:0.7; margin-top:2px; }
+.pill-green { background:rgba(0,214,111,0.1); color:var(--green); }
+.pill-red { background:rgba(255,77,109,0.1); color:var(--red); }
+.pill-muted { background:rgba(255,255,255,0.05); color:var(--muted); }
+.pill-blue { background:rgba(96,165,250,0.1); color:#60a5fa; }
+
+.btn-details { display:block; text-align:center; padding:11px; background:rgba(0,214,111,0.08); border:1px solid rgba(0,214,111,0.2); border-radius:8px; color:var(--green); text-decoration:none; font-size:0.85rem; font-weight:600; transition:background 0.2s,border-color 0.2s; }
+.btn-details:hover { background:rgba(0,214,111,0.15); border-color:rgba(0,214,111,0.4); }
+
+.empty-state { text-align:center; padding:80px 24px; }
+.empty-state .icon { font-size:3rem; margin-bottom:16px; }
+.empty-state h3 { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; margin-bottom:8px; }
+.empty-state p { color:var(--muted); margin-bottom:24px; }
+.btn-start { display:inline-block; background:var(--green); color:#000; padding:13px 32px; border-radius:10px; font-weight:700; text-decoration:none; font-size:0.93rem; }
+.btn-start:hover { background:var(--green2); }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">EXAM<span>WARRIORZ</span></div>
+  <div class="nav-right">
+    <span class="nav-user">&#128100; {{ session['username'] }}</span>
+    <div class="nav-dropdown">
+      <a href="{{ url_for('dashboard') }}">&#127968; Dashboard</a>
+      <a href="{{ url_for('select_test') }}">&#9889; New Test</a>
+      <a href="{{ url_for('logout') }}">&#128275; Log Out</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-tag">Your Journey</div>
+    <div class="page-title">PAST PERFORMANCE</div>
+  </div>
+
+  {% if user_tests %}
+
+  <div class="chart-card">
+    <h3>SCORE HISTORY</h3>
+    <canvas id="performanceChart" height="80"></canvas>
+  </div>
+
+  <div class="tests-grid">
+    {% for test in user_tests %}
+    <div class="test-card">
+      <div class="test-card-header">
+        <span class="test-exam-badge">{{ test.exam_type }}</span>
+        <span class="test-date">{{ test.start_time }}</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill pill-green">
+          <div class="num">{{ test.correct or 0 }}</div>
+          <div class="lbl">Correct</div>
+        </div>
+        <div class="stat-pill pill-red">
+          <div class="num">{{ test.incorrect or 0 }}</div>
+          <div class="lbl">Wrong</div>
+        </div>
+        <div class="stat-pill pill-muted">
+          <div class="num">{{ test.unattempted or 0 }}</div>
+          <div class="lbl">Skipped</div>
+        </div>
+        <div class="stat-pill pill-blue">
+          <div class="num">{{ test.total_score or 0 }}</div>
+          <div class="lbl">Score</div>
+        </div>
+      </div>
+      <a href="/test_details/{{ test._id }}" class="btn-details">View Full Details &#8594;</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <h3>NO TESTS YET</h3>
+    <p>You haven't taken any tests yet. Start your first one now.</p>
+    <a href="{{ url_for('select_test') }}" class="btn-start">&#9889; Create First Test</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const tests = {{ user_tests | tojson }};
+if (tests.length > 0) {
+  const labels = tests.map(t => t.start_time || 'Unknown');
+  const scores = tests.map(t => parseFloat(t.percentage_score) || 0);
+  const ctx = document.getElementById('performanceChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Score %',
+        data: scores,
+        fill: true,
+        borderColor: '#00d66f',
+        backgroundColor: 'rgba(0,214,111,0.08)',
+        tension: 0.4,
+        pointBackgroundColor: '#00d66f',
+        pointRadius: 5,
+        pointHoverRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `${ctx.raw}%` } }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#7a7c99' } },
+        y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#7a7c99', callback: v => v + '%' } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

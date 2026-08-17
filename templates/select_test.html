@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Test — Exam Warriorz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#0b0c1e; --navy2:#12142b; --navy3:#1a1d3a; --green:#00d66f; --green2:#00ff88; --white:#f0f0f5; --muted:#7a7c99; --border:rgba(255,255,255,0.08); }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--navy); color:var(--white); min-height:100vh; }
+.navbar { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:0 48px; height:60px; background:rgba(11,12,30,0.92); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.nav-logo { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.08em; }
+.nav-logo span { color:var(--green); }
+.nav-right { position:relative; display:flex; align-items:center; cursor:pointer; }
+.nav-user { font-size:0.88rem; color:var(--muted); font-weight:500; padding:6px 14px; border:1px solid var(--border); border-radius:100px; }
+.nav-right:hover .nav-user { color:var(--white); }
+.nav-dropdown { display:none; position:absolute; top:calc(100% + 10px); right:0; background:var(--navy2); border:1px solid var(--border); border-radius:10px; min-width:180px; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,0.4); }
+.nav-right:hover .nav-dropdown { display:block; }
+.nav-dropdown a { display:block; padding:11px 16px; color:var(--muted); text-decoration:none; font-size:0.88rem; border-bottom:1px solid var(--border); }
+.nav-dropdown a:last-child { border-bottom:none; }
+.nav-dropdown a:hover { background:rgba(0,214,111,0.06); color:var(--white); }
+
+.page-wrap { padding:80px 48px 48px; max-width:860px; margin:0 auto; }
+
+/* Steps */
+.steps { display:flex; gap:0; margin-bottom:48px; background:var(--navy2); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.step { flex:1; padding:14px 10px; text-align:center; font-size:0.78rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--muted); border-right:1px solid var(--border); cursor:pointer; transition:background 0.2s,color 0.2s; }
+.step:last-child { border-right:none; }
+.step.active { background:rgba(0,214,111,0.1); color:var(--green); }
+.step.done { color:rgba(0,214,111,0.5); }
+
+/* Page sections */
+.page { display:none; animation:fadeIn 0.3s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:none;} }
+
+.section-title { font-family:'Bebas Neue',sans-serif; font-size:2rem; letter-spacing:0.04em; margin-bottom:6px; }
+.section-sub { font-size:0.9rem; color:var(--muted); margin-bottom:28px; font-weight:300; }
+
+/* Option chips */
+.options-grid { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:32px; }
+.option-chip { padding:14px 28px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:10px; cursor:pointer; font-size:0.95rem; font-weight:500; transition:all 0.2s; user-select:none; }
+.option-chip:hover { border-color:rgba(0,214,111,0.4); background:rgba(0,214,111,0.06); }
+.option-chip.selected { background:rgba(0,214,111,0.12); border-color:var(--green); color:var(--green); }
+
+/* Slider */
+.slider-wrap { margin-bottom:32px; }
+.slider-label { font-size:0.78rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; display:block; }
+.slider-value { font-family:'Bebas Neue',sans-serif; font-size:2.5rem; color:var(--green); letter-spacing:0.04em; margin-bottom:10px; }
+input[type=range] { width:100%; -webkit-appearance:none; height:4px; border-radius:2px; background:var(--border); outline:none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--green); cursor:pointer; box-shadow:0 0 10px rgba(0,214,111,0.4); }
+
+/* Chapters */
+.subject-block { margin-bottom:28px; }
+.subject-block-title { font-weight:700; font-size:0.85rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--green); margin-bottom:12px; }
+.chapters-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.chapter-chip { padding:8px 16px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:8px; cursor:pointer; font-size:0.83rem; transition:all 0.2s; }
+.chapter-chip:hover { border-color:rgba(0,214,111,0.35); }
+.chapter-chip.selected { background:rgba(0,214,111,0.1); border-color:var(--green); color:var(--green); }
+
+/* Preview */
+.preview-box { background:var(--navy2); border:1px solid var(--border); border-radius:12px; padding:24px 28px; margin-bottom:32px; }
+.preview-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+.preview-row:last-child { border-bottom:none; }
+.preview-label { color:var(--muted); }
+.preview-value { font-weight:600; color:var(--white); }
+
+/* Nav buttons */
+.nav-btns { display:flex; gap:12px; justify-content:flex-end; margin-top:12px; }
+.btn { padding:13px 32px; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.93rem; font-weight:700; cursor:pointer; border:none; transition:all 0.2s; }
+.btn-ghost { background:transparent; border:1px solid var(--border); color:var(--muted); }
+.btn-ghost:hover { border-color:rgba(255,255,255,0.25); color:var(--white); }
+.btn-primary { background:var(--green); color:#000; box-shadow:0 0 20px rgba(0,214,111,0.2); }
+.btn-primary:hover { background:var(--green2); transform:translateY(-1px); box-shadow:0 0 32px rgba(0,214,111,0.35); }
+
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">EXAM<span>WARRIORZ</span></div>
+  <div class="nav-right">
+    <span class="nav-user">&#128100; {{ session['username'] }}</span>
+    <div class="nav-dropdown">
+      <a href="{{ url_for('dashboard') }}">&#127968; Dashboard</a>
+      <a href="{{ url_for('review_performance') }}">&#128202; Performance</a>
+      <a href="{{ url_for('logout') }}">&#128275; Log Out</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <div class="steps">
+    <div id="step1" class="step active">01 &nbsp;Exam</div>
+    <div id="step2" class="step">02 &nbsp;Subjects</div>
+    <div id="step3" class="step">03 &nbsp;Questions</div>
+    <div id="step4" class="step">04 &nbsp;Chapters</div>
+  </div>
+
+  <!-- Page 1: Exam -->
+  <div id="page1" class="page active">
+    <div class="section-title">CHOOSE YOUR EXAM</div>
+    <p class="section-sub">Select the exam you want to practice for.</p>
+    <div class="options-grid">
+      <div class="option-chip" onclick="selectExam('NEET')">🧬 NEET</div>
+      <div class="option-chip" onclick="selectExam('JEE')">⚙️ JEE Main</div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-primary" onclick="nextPage()">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- Page 2: Subjects -->
+  <div id="page2" class="page">
+    <div class="section-title">CHOOSE SUBJECTS</div>
+    <p class="section-sub">Select one or more subjects.</p>
+    <div class="options-grid" id="subjects-grid">
+      <div class="option-chip" onclick="toggleSubject('Physics')">⚡ Physics</div>
+      <div class="option-chip" onclick="toggleSubject('Chemistry')">🧪 Chemistry</div>
+      <div class="option-chip bot" onclick="toggleSubject('Biology')">🌿 Biology</div>
+      <div class="option-chip maths hidden" onclick="toggleSubject('Mathematics')">📐 Mathematics</div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="prevPage()">&#8592; Prev</button>
+      <button class="btn btn-primary" onclick="nextPage()">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- Page 3: Questions & Time -->
+  <div id="page3" class="page">
+    <div class="section-title">QUESTIONS & TIME</div>
+    <p class="section-sub">How many questions per subject, and how long?</p>
+
+    <div style="margin-bottom:28px;">
+      <span class="slider-label">Questions per subject</span>
+      <div class="options-grid">
+        <div class="option-chip" onclick="selectQuestions(5)">5</div>
+        <div class="option-chip" onclick="selectQuestions(10)">10</div>
+        <div class="option-chip" onclick="selectQuestions(15)">15</div>
+        <div class="option-chip" onclick="selectQuestions(20)">20</div>
+        <div class="option-chip" onclick="selectQuestions(25)">25</div>
+        <div class="option-chip" onclick="selectQuestions(30)">30</div>
+        <div class="option-chip" onclick="selectQuestions(40)">40</div>
+        <div class="option-chip" onclick="selectQuestions(45)">45</div>
+      </div>
+    </div>
+
+    <div class="slider-wrap">
+      <span class="slider-label">Test Duration</span>
+      <div class="slider-value" id="time-display">30 min</div>
+      <input type="range" id="time" min="5" max="200" step="5" value="30" oninput="updateTimeLabel(this.value)">
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="prevPage()">&#8592; Prev</button>
+      <button class="btn btn-primary" onclick="nextPage()">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- Page 4: Chapters -->
+  <div id="page4" class="page">
+    <div class="section-title">SELECT CHAPTERS</div>
+    <p class="section-sub">Pick chapters for each subject.</p>
+    <div id="chapters-container"></div>
+
+    <!-- Preview -->
+    <div class="preview-box">
+      <div class="preview-row"><span class="preview-label">Exam</span><span class="preview-value" id="preview-exam">—</span></div>
+      <div class="preview-row"><span class="preview-label">Subjects</span><span class="preview-value" id="preview-subjects">—</span></div>
+      <div class="preview-row"><span class="preview-label">Questions/Subject</span><span class="preview-value" id="preview-questions">—</span></div>
+      <div class="preview-row"><span class="preview-label">Duration</span><span class="preview-value" id="preview-time">—</span></div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="prevPage()">&#8592; Prev</button>
+      <button class="btn btn-primary" onclick="finishSetup()">&#9889; Start Test</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='script_select_test.js') }}"></script>
+</body>
+</html>

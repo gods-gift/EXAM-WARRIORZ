@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test — Exam Warriorz</title>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0b0c1e; --navy2:#12142b; --navy3:#1a1d3a;
+  --green:#00d66f; --green2:#00ff88;
+  --white:#f0f0f5; --muted:#7a7c99;
+  --red:#ff4d6d; --orange:#ff9933; --purple:#a855f7;
+  --border:rgba(255,255,255,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body { font-family:'DM Sans',sans-serif; background:var(--navy); color:var(--white); display:flex; flex-direction:column; }
+
+/* ── Result screen ── */
+#test-result {
+  display:none; position:fixed; inset:0; background:var(--navy);
+  z-index:200; overflow-y:auto; padding:48px;
+}
+.result-inner { max-width:720px; margin:0 auto; }
+.result-title { font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:0.04em; margin-bottom:8px; }
+.result-sub { color:var(--muted); font-size:0.95rem; margin-bottom:36px; }
+.result-score-row { display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap; }
+.score-box { flex:1; min-width:140px; background:var(--navy2); border:1px solid var(--border); border-radius:14px; padding:24px; text-align:center; }
+.score-box .num { font-family:'Bebas Neue',sans-serif; font-size:2.8rem; letter-spacing:0.04em; color:var(--green); }
+.score-box .lbl { font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+.attempt-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:36px; }
+.attempt-box { background:var(--navy2); border:1px solid var(--border); border-radius:12px; padding:18px; text-align:center; }
+.attempt-box .num { font-family:'Bebas Neue',sans-serif; font-size:2rem; }
+.attempt-box .lbl { font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+.num-green { color:var(--green); }
+.num-red   { color:var(--red); }
+.num-blue  { color:#60a5fa; }
+.num-yellow{ color:#f0c040; }
+.result-btns { display:flex; gap:12px; flex-wrap:wrap; }
+.rbtn { padding:14px 32px; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.93rem; font-weight:700; cursor:pointer; border:none; text-decoration:none; display:inline-block; }
+.rbtn-primary { background:var(--green); color:#000; }
+.rbtn-primary:hover { background:var(--green2); }
+.rbtn-ghost { background:transparent; border:1px solid var(--border); color:var(--muted); }
+.rbtn-ghost:hover { border-color:rgba(255,255,255,0.25); color:var(--white); }
+
+/* ── Test layout ── */
+#test-container { display:flex; height:100vh; overflow:hidden; }
+
+/* Left — question area */
+.question-section {
+  flex:1; display:flex; flex-direction:column;
+  background:var(--navy2); border-right:1px solid var(--border);
+  overflow:hidden;
+}
+.question-content { flex:1; overflow-y:auto; padding:28px 28px 0; }
+.question-content h2 { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:0.04em; color:var(--muted); margin-bottom:12px; }
+#question-text { font-size:1.02rem; line-height:1.7; margin-bottom:20px; }
+
+/* Options */
+.question-options { list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+.question-options li { }
+.question-options input[type=radio] { display:none; }
+.question-options label {
+  display:flex; align-items:center; gap:12px;
+  padding:13px 18px; border-radius:10px;
+  background:rgba(255,255,255,0.04); border:1px solid var(--border);
+  cursor:pointer; font-size:0.95rem; line-height:1.5;
+  transition:border-color 0.2s, background 0.2s;
+}
+.question-options label:hover { border-color:rgba(0,214,111,0.35); background:rgba(0,214,111,0.04); }
+.question-options input[type=radio]:checked + label { border-color:var(--green); background:rgba(0,214,111,0.1); color:var(--white); }
+.question-options label::before {
+  content:''; width:16px; height:16px; flex-shrink:0;
+  border:2px solid var(--border); border-radius:50%;
+  background:transparent; transition:all 0.2s;
+}
+.question-options input[type=radio]:checked + label::before { background:var(--green); border-color:var(--green); box-shadow:0 0 8px rgba(0,214,111,0.5); }
+
+/* Answer reveal (review mode) */
+.answer-reveal { padding:16px 18px; border-radius:10px; margin-bottom:12px; font-size:0.9rem; line-height:1.6; }
+.answer-reveal.correct-ans { background:rgba(0,214,111,0.1); border:1px solid rgba(0,214,111,0.25); color:var(--green); }
+.answer-reveal.incorrect-ans { background:rgba(255,77,109,0.1); border:1px solid rgba(255,77,109,0.25); color:var(--red); }
+#answer { color:var(--muted); font-size:0.88rem; line-height:1.6; padding:12px 0; }
+
+/* Controls bar */
+.controls {
+  padding:14px 20px; border-top:1px solid var(--border);
+  display:flex; gap:8px; flex-wrap:wrap; background:var(--navy2);
+}
+.ctrl-btn { padding:10px 18px; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.83rem; font-weight:700; cursor:pointer; border:none; transition:all 0.2s; }
+.btn-prev   { background:rgba(168,85,247,0.15); color:#a855f7; border:1px solid rgba(168,85,247,0.3); }
+.btn-prev:hover { background:rgba(168,85,247,0.25); }
+.btn-next   { background:rgba(168,85,247,0.15); color:#a855f7; border:1px solid rgba(168,85,247,0.3); }
+.btn-next:hover { background:rgba(168,85,247,0.25); }
+.btn-clear  { background:rgba(255,153,51,0.15); color:var(--orange); border:1px solid rgba(255,153,51,0.3); }
+.btn-clear:hover { background:rgba(255,153,51,0.25); }
+.btn-review { background:rgba(168,85,247,0.15); color:#a855f7; border:1px solid rgba(168,85,247,0.3); }
+.btn-review:hover { background:rgba(168,85,247,0.25); }
+.btn-save   { background:rgba(0,214,111,0.15); color:var(--green); border:1px solid rgba(0,214,111,0.3); }
+.btn-save:hover { background:rgba(0,214,111,0.25); }
+
+/* Right — sidebar */
+.sidebar { width:280px; display:flex; flex-direction:column; overflow:hidden; background:var(--navy); }
+
+/* Header info */
+.header-container {
+  display:grid; grid-template-columns:repeat(2,1fr); gap:1px;
+  background:var(--border); border-bottom:1px solid var(--border);
+}
+.header-item { background:var(--navy2); padding:10px 14px; font-size:0.78rem; text-align:center; }
+.header-item strong { display:block; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+#timer-display { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--red); letter-spacing:0.04em; }
+
+/* Status */
+.status-panel { display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--border); }
+.status-panel div { padding:10px 4px; text-align:center; font-size:0.7rem; color:var(--muted); border-right:1px solid var(--border); }
+.status-panel div:last-child { border-right:none; }
+.status-panel strong { display:block; font-family:'Bebas Neue',sans-serif; font-size:1.4rem; color:var(--white); letter-spacing:0.04em; }
+
+/* Subject buttons */
+.subject-buttons { display:flex; flex-wrap:wrap; gap:6px; padding:10px; border-bottom:1px solid var(--border); }
+.subject-btn { flex:1; padding:8px 6px; background:rgba(0,102,102,0.6); color:var(--white); border:none; border-radius:6px; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:center; transition:background 0.2s; }
+.subject-btn:hover { background:rgba(0,153,153,0.7); }
+
+/* Question palette */
+.question-palette { flex:1; overflow-y:auto; padding:10px; display:grid; grid-template-columns:repeat(7,1fr); gap:5px; align-content:start; }
+.number-btn { padding:8px 0; border-radius:6px; border:1px solid var(--border); font-size:0.78rem; cursor:pointer; font-weight:600; background:var(--navy3); color:var(--muted); transition:all 0.15s; }
+.number-btn.not-answered { background:rgba(255,127,80,0.2); color:#ff7f50; border-color:rgba(255,127,80,0.3); }
+.number-btn.answered { background:rgba(50,205,50,0.2); color:#32cd32; border-color:rgba(50,205,50,0.3); }
+.number-btn.marked-review { background:rgba(128,0,128,0.25); color:#d480d4; border-color:rgba(128,0,128,0.3); }
+
+/* Submit area */
+.submit-container { padding:12px; border-top:1px solid var(--border); display:flex; gap:8px; }
+#submit-btn { flex:1; padding:12px; background:var(--red); color:var(--white); border:none; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.9rem; font-weight:700; cursor:pointer; transition:background 0.2s; }
+#submit-btn:hover { background:#e03058; }
+#dash { flex:1; padding:12px; background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.9rem; font-weight:600; cursor:pointer; }
+#dash a { color:var(--muted); text-decoration:none; display:block; }
+#dash:hover { background:rgba(255,255,255,0.1); }
+#dash a:hover { color:var(--white); }
+</style>
+</head>
+<body>
+
+<!-- Result screen -->
+<div id="test-result">
+  <div class="result-inner">
+    <div class="result-title">TEST COMPLETE</div>
+    <p class="result-sub">Here's how you performed.</p>
+
+    <div class="result-score-row">
+      <div class="score-box">
+        <div class="num" id="score">—</div>
+        <div class="lbl">Score</div>
+      </div>
+      <div class="score-box">
+        <div class="num" id="percentage">—</div>
+        <div class="lbl">Percentage</div>
+      </div>
+      <div class="score-box">
+        <div class="num" id="time-elapsed" style="font-size:2rem">—</div>
+        <div class="lbl">Time Taken</div>
+      </div>
+    </div>
+
+    <div class="attempt-row">
+      <div class="attempt-box"><div class="num num-green" id="correct">—</div><div class="lbl">Correct</div></div>
+      <div class="attempt-box"><div class="num num-red"   id="incorrect">—</div><div class="lbl">Incorrect</div></div>
+      <div class="attempt-box"><div class="num num-blue"  id="attempted">—</div><div class="lbl">Attempted</div></div>
+      <div class="attempt-box"><div class="num num-yellow" id="unattempted">—</div><div class="lbl">Skipped</div></div>
+    </div>
+
+    <div class="result-btns">
+      <button id="review-test" class="rbtn rbtn-primary">Review Answers</button>
+      <a href="/dashboard" class="rbtn rbtn-ghost">Return to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Test interface -->
+<div id="test-container">
+
+  <!-- Left: Question -->
+  <div class="question-section">
+    <div class="question-content">
+      <h2 id="question-number">Question 1:</h2>
+      <div id="question-text">Loading question...</div>
+      <ul id="options-list" class="question-options"></ul>
+      <div class="answer">
+        <div id="selected-answer"></div>
+        <div id="correct-answer"></div>
+        <div id="answer"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="previous-btn"  class="ctrl-btn btn-prev">&#8592; Prev</button>
+      <button id="clear-btn"     class="ctrl-btn btn-clear">Clear</button>
+      <button id="review-btn"    class="ctrl-btn btn-review">&#9873; Mark &amp; Next</button>
+      <button id="save-next-btn" class="ctrl-btn btn-save">Save &amp; Next &#8594;</button>
+      <button id="next-btn"      class="ctrl-btn btn-next" style="display:none">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- Right: Sidebar -->
+  <div class="sidebar">
+
+    <div class="header-container" id="header-id">
+      <div class="header-item">
+        <strong>User</strong>{{ user_test.username }}
+      </div>
+      <div class="header-item">
+        <strong>Exam</strong>{{ user_test.exam_type }}
+      </div>
+      <div class="header-item" id="total-time">
+        <strong>Time Limit</strong>{{ user_test.time_limit }} minutes
+      </div>
+      <div class="header-item" id="timer">
+        <strong>Time Left</strong>
+        <span id="timer-display">--:--</span>
+      </div>
+    </div>
+
+    <div class="status-panel">
+      <div><strong id="not-visited">0</strong>Not Visited</div>
+      <div><strong id="not-answered">0</strong>Unanswered</div>
+      <div><strong id="answered">0</strong>Answered</div>
+      <div><strong id="marked-review">0</strong>Marked</div>
+    </div>
+
+    <div class="subject-buttons">
+      {% for subject in user_test.subjects %}
+      <button id="{{ subject.subject }}" class="subject-btn sub-{{ loop.index0 }}">
+        {{ subject.subject }}: {{ subject.questions|length }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="question-palette" id="question-palette"></div>
+
+    <div class="submit-container">
+      <button id="submit-btn">Submit Test</button>
+      <button id="dash"><a href="/dashboard">Dashboard</a></button>
+    </div>
+
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='script_test.js') }}"></script>
+</body>
+</html>

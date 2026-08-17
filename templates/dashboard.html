@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Exam Warriorz</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#0b0c1e; --navy2:#12142b; --navy3:#1a1d3a; --green:#00d66f; --green2:#00ff88; --white:#f0f0f5; --muted:#7a7c99; --border:rgba(255,255,255,0.08); }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--navy); color:var(--white); min-height:100vh; }
+.navbar { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:0 48px; height:60px; background:rgba(11,12,30,0.92); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+.nav-logo { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.08em; }
+.nav-logo span { color:var(--green); }
+.nav-right { position:relative; display:flex; align-items:center; cursor:pointer; }
+.nav-user { font-size:0.88rem; color:var(--muted); font-weight:500; padding:6px 14px; border:1px solid var(--border); border-radius:100px; transition:color 0.2s; }
+.nav-right:hover .nav-user { color:var(--white); }
+.nav-dropdown { display:none; position:absolute; top:calc(100% + 10px); right:0; background:var(--navy2); border:1px solid var(--border); border-radius:10px; min-width:180px; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,0.4); }
+.nav-right:hover .nav-dropdown { display:block; }
+.nav-dropdown a { display:block; padding:11px 16px; color:var(--muted); text-decoration:none; font-size:0.88rem; font-weight:500; transition:background 0.15s,color 0.15s; border-bottom:1px solid var(--border); }
+.nav-dropdown a:last-child { border-bottom:none; }
+.nav-dropdown a:hover { background:rgba(0,214,111,0.06); color:var(--white); }
+
+.page-wrap { padding-top:60px; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-left:24px; padding-right:24px; }
+
+/* Grid bg */
+.page-wrap::before { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(0,214,111,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,214,111,0.03) 1px,transparent 1px); background-size:60px 60px; mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent); pointer-events:none; z-index:0; }
+
+.hero-greeting { text-align:center; margin-bottom:60px; position:relative; z-index:1; }
+.greeting-tag { display:inline-flex; align-items:center; gap:8px; background:rgba(0,214,111,0.1); border:1px solid rgba(0,214,111,0.25); color:var(--green); font-size:0.78rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:20px; }
+.greeting-tag::before { content:''; width:6px; height:6px; background:var(--green); border-radius:50%; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);} }
+.greeting-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,5vw,4.5rem); letter-spacing:0.03em; line-height:1; margin-bottom:10px; }
+.greeting-title span { color:var(--green); }
+.greeting-sub { font-size:1rem; color:var(--muted); font-weight:300; }
+
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; width:100%; max-width:800px; position:relative; z-index:1; }
+.dash-card { background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:16px; padding:40px 36px; cursor:pointer; text-decoration:none; color:var(--white); transition:border-color 0.25s,transform 0.25s,background 0.25s; position:relative; overflow:hidden; display:block; }
+.dash-card::before { content:''; position:absolute; top:0;left:0;right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(0,214,111,0.5),transparent); opacity:0; transition:opacity 0.25s; }
+.dash-card:hover { border-color:rgba(0,214,111,0.3); transform:translateY(-5px); background:rgba(0,214,111,0.04); color:var(--white); text-decoration:none; }
+.dash-card:hover::before { opacity:1; }
+.card-icon { font-size:2.5rem; margin-bottom:20px; display:block; }
+.card-title { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:0.04em; margin-bottom:8px; }
+.card-desc { font-size:0.88rem; color:var(--muted); line-height:1.6; font-weight:300; }
+.card-arrow { position:absolute; bottom:28px; right:28px; color:var(--green); font-size:1.2rem; opacity:0; transition:opacity 0.2s,transform 0.2s; }
+.dash-card:hover .card-arrow { opacity:1; transform:translateX(4px); }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">EXAM<span>WARRIORZ</span></div>
+  <div class="nav-right">
+    <span class="nav-user">&#128100; {{ session['username'] }}</span>
+    <div class="nav-dropdown">
+      <a href="{{ url_for('review_performance') }}">&#128202; Performance</a>
+      <a href="{{ url_for('logout') }}">&#128275; Log Out</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="hero-greeting">
+    <div class="greeting-tag">Welcome back</div>
+    <div class="greeting-title">READY TO<br><span>BATTLE?</span></div>
+    <p class="greeting-sub">What would you like to do today?</p>
+  </div>
+
+  <div class="cards-grid">
+    <a href="{{ url_for('select_test') }}" class="dash-card">
+      <span class="card-icon">⚔️</span>
+      <div class="card-title">CREATE NEW TEST</div>
+      <p class="card-desc">Pick your exam, subjects, chapters and questions count. Start a fresh practice test right now.</p>
+      <span class="card-arrow">&#8594;</span>
+    </a>
+    <a href="{{ url_for('review_performance') }}" class="dash-card">
+      <span class="card-icon">📊</span>
+      <div class="card-title">REVIEW PERFORMANCE</div>
+      <p class="card-desc">See your past test scores, accuracy, and subject-wise breakdown. Track your progress over time.</p>
+      <span class="card-arrow">&#8594;</span>
+    </a>
+  </div>
+</div>
+
+</body>
+</html>
